@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '@/utils/cn';
 
 export interface TabItem<T extends string> {
@@ -10,6 +10,11 @@ export interface TabItem<T extends string> {
 
 export function Tabs<T extends string>({ items, value, onChange, className }: { items: TabItem<T>[]; value: T; onChange: (id: T) => void; className?: string }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const activeIndex = items.findIndex((t) => t.id === value);
+  // Keep the active tab visible when the strip scrolls horizontally (small screens)
+  useEffect(() => {
+    refs.current[activeIndex]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [activeIndex]);
   const onKey = (e: KeyboardEvent, idx: number) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();

@@ -14,8 +14,16 @@ export function formatDateTime(value?: string | Date | null): string {
   return Number.isNaN(d.getTime()) ? '—' : dateTimeFmt.format(d);
 }
 
+let timestampMode: 'relative' | 'absolute' = 'relative';
+/** Set from the signed-in user's "date format" preference. */
+export function setTimestampMode(mode: 'relative' | 'absolute') {
+  timestampMode = mode;
+}
+
+/** Relative time ("3 hours ago"), or an absolute date-time when the user prefers that. */
 export function timeAgo(value?: string | Date | null): string {
   if (!value) return '—';
+  if (timestampMode === 'absolute') return formatDateTime(value);
   const diff = (new Date(value).getTime() - Date.now()) / 1000;
   const abs = Math.abs(diff);
   if (abs < 45) return 'just now';
@@ -43,9 +51,11 @@ export function formatDuration(ms: number): string {
   if (!ms || ms < 0) return '—';
   if (ms < 1000) return `${ms} ms`;
   const s = ms / 1000;
-  if (s < 60) return `${s.toFixed(1)} s`;
-  const m = Math.floor(s / 60);
-  const rem = Math.round(s % 60);
+  if (s < 59.95) return `${s.toFixed(1)} s`;
+  // Round to whole seconds first so 119.6 s reads "2m 00s", not "1m 60s"
+  const total = Math.round(s);
+  const m = Math.floor(total / 60);
+  const rem = total % 60;
   if (m < 60) return `${m}m ${rem.toString().padStart(2, '0')}s`;
   return `${Math.floor(m / 60)}h ${(m % 60).toString().padStart(2, '0')}m`;
 }
