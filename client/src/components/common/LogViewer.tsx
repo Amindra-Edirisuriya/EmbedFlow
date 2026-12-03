@@ -26,7 +26,7 @@ export function LogViewer({ lines, streaming, className, emptyText = 'No log out
       >
         <Copy className="size-3.5" />
       </button>
-      <div ref={ref} className="ef-scroll max-h-[420px] overflow-auto p-3 font-mono text-[12px] leading-5" role="log" aria-live={streaming ? 'polite' : 'off'}>
+      <div ref={ref} className="ef-scroll max-h-[420px] overflow-auto py-3 pr-10 pl-3 font-mono text-[12px] leading-5" role="log" aria-live={streaming ? 'polite' : 'off'}>
         {lines.length === 0 ? (
           <p className="text-slate-500">{emptyText}</p>
         ) : (
