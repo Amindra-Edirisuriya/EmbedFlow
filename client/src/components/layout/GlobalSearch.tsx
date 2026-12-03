@@ -52,11 +52,11 @@ export function GlobalSearch() {
     <>
       <button
         onClick={openPalette}
-        className="flex h-8 w-full max-w-sm items-center gap-2 rounded-md border border-line bg-surface-2/60 px-2.5 text-[13px] text-fg-subtle transition-colors hover:border-line-strong hover:text-fg-muted"
+        className="flex h-8 w-8 items-center justify-center gap-2 rounded-md border sm:w-full sm:max-w-sm sm:justify-start border-line bg-surface-2/60 px-2.5 text-[13px] text-fg-subtle transition-colors hover:border-line-strong hover:text-fg-muted"
         aria-label="Search EmbedFlow"
       >
         <Search className="size-4" />
-        <span className="flex-1 text-left">Search projects, parts, firmware…</span>
+        <span className="hidden flex-1 truncate text-left sm:block">Search projects, parts, firmware…</span>
         <kbd className="hidden rounded border border-line-strong bg-surface px-1.5 font-mono text-[10px] sm:inline">Ctrl K</kbd>
       </button>
 

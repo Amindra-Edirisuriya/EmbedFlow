@@ -61,3 +61,13 @@ export const initials = (name: string) =>
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase())
     .join('');
+
+/** Whole days from now until the given date (negative when in the past). */
+export function daysUntil(value?: string | null): number | null {
+  if (!value) return null;
+  return Math.ceil((new Date(value).getTime() - Date.now()) / 86400000);
+}
+export const isOverdue = (target?: string, status?: string) => {
+  const d = daysUntil(target);
+  return d !== null && d < 0 && status !== 'completed';
+};
