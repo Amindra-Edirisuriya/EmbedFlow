@@ -7,7 +7,6 @@ import { PublicOnly, RequireAuth } from './guards';
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'));
 const NotFoundPage = lazy(() => import('@/pages/misc/NotFoundPage'));
-const ComingSoonPage = lazy(() => import('@/pages/misc/ComingSoonPage'));
 const DashboardPage = lazy(() => import('@/pages/dashboard/DashboardPage'));
 const ProjectsPage = lazy(() => import('@/pages/projects/ProjectsPage'));
 const ProjectWorkspacePage = lazy(() => import('@/pages/projects/ProjectWorkspacePage'));
@@ -24,6 +23,13 @@ const BuildDetailPage = lazy(() => import('@/pages/firmware/BuildDetailPage'));
 const TestingPage = lazy(() => import('@/pages/testing/TestingPage'));
 const SuiteDetailPage = lazy(() => import('@/pages/testing/SuiteDetailPage'));
 const TestRunPage = lazy(() => import('@/pages/testing/TestRunPage'));
+const PipelinesPage = lazy(() => import('@/pages/pipelines/PipelinesPage'));
+const PipelineDetailPage = lazy(() => import('@/pages/pipelines/PipelineDetailPage'));
+const PipelineRunPage = lazy(() => import('@/pages/pipelines/PipelineRunPage'));
+const ReportsPage = lazy(() => import('@/pages/reports/ReportsPage'));
+const ReportDetailPage = lazy(() => import('@/pages/reports/ReportDetailPage'));
+const NotificationsPage = lazy(() => import('@/pages/notifications/NotificationsPage'));
+const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage'));
 
 export function AppRoutes() {
   return (
@@ -55,10 +61,14 @@ export function AppRoutes() {
             <Route path="/testing/suites/:id" element={<SuiteDetailPage />} />
             <Route path="/testing/runs" element={<Navigate to="/testing" replace />} />
             <Route path="/testing/runs/:id" element={<TestRunPage />} />
-            <Route path="/pipelines/*" element={<ComingSoonPage />} />
-            <Route path="/reports/*" element={<ComingSoonPage />} />
-            <Route path="/notifications" element={<ComingSoonPage />} />
-            <Route path="/settings" element={<ComingSoonPage />} />
+            <Route path="/pipelines" element={<PipelinesPage />} />
+            <Route path="/pipelines/runs" element={<Navigate to="/pipelines" replace />} />
+            <Route path="/pipelines/runs/:id" element={<PipelineRunPage />} />
+            <Route path="/pipelines/:id" element={<PipelineDetailPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/reports/:id" element={<ReportDetailPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

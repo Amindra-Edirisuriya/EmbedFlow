@@ -19,9 +19,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
   return <textarea ref={ref} className={cn(control, 'min-h-20 border-line py-2', className)} {...rest} />;
 });
 
-export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(function Select({ className, children, ...rest }, ref) {
+/** `className` styles the select; `wrapperClassName` sizes the box (use it for widths in block layouts). */
+export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement> & { wrapperClassName?: string }>(function Select({ className, wrapperClassName, children, ...rest }, ref) {
   return (
-    <div className="relative">
+    <div className={cn('relative', wrapperClassName)}>
       <select ref={ref} className={cn(control, 'h-9 cursor-pointer appearance-none border-line pr-8', className)} {...rest}>
         {children}
       </select>

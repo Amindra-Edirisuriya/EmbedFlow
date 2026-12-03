@@ -4,8 +4,7 @@ import { setUnauthorizedHandler, tokenStore } from '@/lib/api';
 import { authService } from '@/services/auth.service';
 import { useTheme } from '@/features/theme/context';
 import type { User } from '@/types';
-
-
+import { setTimestampMode } from '@/utils/format';
 import { AuthContext, REMEMBER_KEY, type AuthContextValue } from './context';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -19,6 +18,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUserState(u);
       setStatus('authenticated');
       if (u.preferences?.theme) setPreference(u.preferences.theme);
+      setTimestampMode(u.preferences?.dateFormat ?? 'relative');
     },
     [setPreference],
   );
@@ -27,6 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenStore.clear();
     setUserState(null);
     setStatus('anonymous');
+    setTimestampMode('relative');
     queryClient.clear();
   }, [queryClient]);
 

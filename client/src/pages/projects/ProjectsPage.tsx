@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FolderKanban, LayoutGrid, List, Plus } from 'lucide-react';
+import { useAuth } from '@/features/auth/context';
 import { useToast } from '@/features/toast/context';
 import { useDebounce } from '@/hooks/useDebounce';
 import { errorMessage } from '@/lib/api';
@@ -23,12 +24,13 @@ import { ProjectsTable } from '@/components/projects/ProjectsTable';
 
 export default function ProjectsPage() {
   const [params, setParams] = useSearchParams();
+  const { user } = useAuth();
   const [search, setSearch] = useState(params.get('search') ?? '');
   const debounced = useDebounce(search.trim());
   const category = params.get('category') ?? '';
   const status = params.get('status') ?? '';
   const sort = (params.get('sort') ?? 'updated') as NonNullable<ProjectFilters['sort']>;
-  const view = (params.get('view') ?? localStorage.getItem('ef-project-view') ?? 'grid') as 'grid' | 'table';
+  const view = (params.get('view') ?? localStorage.getItem('ef-project-view') ?? user?.preferences.defaultProjectView ?? 'grid') as 'grid' | 'table';
   const creating = params.get('new') === '1';
   const [editing, setEditing] = useState<Project | null>(null);
   const [deleting, setDeleting] = useState<Project | null>(null);
