@@ -1,0 +1,128 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic design tokens. Light theme values first, dark overrides below. */
+:root {
+  --ef-bg: #f6f7f9;
+  --ef-surface: #ffffff;
+  --ef-surface-2: #f1f3f6;
+  --ef-surface-3: #e7eaef;
+  --ef-border: #e2e5ea;
+  --ef-border-strong: #cfd4dc;
+  --ef-fg: #0f172a;
+  --ef-fg-muted: #475569;
+  --ef-fg-subtle: #64748b;
+  --ef-primary: #2563eb;
+  --ef-primary-hover: #1d4ed8;
+  --ef-primary-soft: rgb(37 99 235 / 0.1);
+  --ef-success: #16a34a;
+  --ef-success-soft: rgb(22 163 74 / 0.1);
+  --ef-warning: #d97706;
+  --ef-warning-soft: rgb(217 119 6 / 0.12);
+  --ef-danger: #dc2626;
+  --ef-danger-soft: rgb(220 38 38 / 0.1);
+  --ef-info: #0891b2;
+  --ef-info-soft: rgb(8 145 178 / 0.1);
+  --ef-violet: #7c3aed;
+  --ef-violet-soft: rgb(124 58 237 / 0.1);
+  --ef-grid: rgb(15 23 42 / 0.04);
+  color-scheme: light;
+}
+
+.dark {
+  --ef-bg: #0a0e17;
+  --ef-surface: #0f1521;
+  --ef-surface-2: #151c2b;
+  --ef-surface-3: #1c2436;
+  --ef-border: #1f2838;
+  --ef-border-strong: #2c3749;
+  --ef-fg: #e6eaf2;
+  --ef-fg-muted: #9aa5b8;
+  --ef-fg-subtle: #6b778c;
+  --ef-primary: #3b82f6;
+  --ef-primary-hover: #60a5fa;
+  --ef-primary-soft: rgb(59 130 246 / 0.14);
+  --ef-success: #22c55e;
+  --ef-success-soft: rgb(34 197 94 / 0.12);
+  --ef-warning: #f59e0b;
+  --ef-warning-soft: rgb(245 158 11 / 0.13);
+  --ef-danger: #ef4444;
+  --ef-danger-soft: rgb(239 68 68 / 0.13);
+  --ef-info: #22d3ee;
+  --ef-info-soft: rgb(34 211 238 / 0.12);
+  --ef-violet: #a78bfa;
+  --ef-violet-soft: rgb(167 139 250 / 0.13);
+  --ef-grid: rgb(148 163 184 / 0.05);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  --color-bg: var(--ef-bg);
+  --color-surface: var(--ef-surface);
+  --color-surface-2: var(--ef-surface-2);
+  --color-surface-3: var(--ef-surface-3);
+  --color-line: var(--ef-border);
+  --color-line-strong: var(--ef-border-strong);
+  --color-fg: var(--ef-fg);
+  --color-fg-muted: var(--ef-fg-muted);
+  --color-fg-subtle: var(--ef-fg-subtle);
+  --color-primary: var(--ef-primary);
+  --color-primary-hover: var(--ef-primary-hover);
+  --color-primary-soft: var(--ef-primary-soft);
+  --color-success: var(--ef-success);
+  --color-success-soft: var(--ef-success-soft);
+  --color-warning: var(--ef-warning);
+  --color-warning-soft: var(--ef-warning-soft);
+  --color-danger: var(--ef-danger);
+  --color-danger-soft: var(--ef-danger-soft);
+  --color-info: var(--ef-info);
+  --color-info-soft: var(--ef-info-soft);
+  --color-violet: var(--ef-violet);
+  --color-violet-soft: var(--ef-violet-soft);
+
+  --animate-fade-in: fade-in 160ms ease-out;
+  --animate-slide-up: slide-up 180ms ease-out;
+  --animate-slide-in-left: slide-in-left 200ms ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slide-in-left {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    font-size: 14px;
+  }
+  *, ::before, ::after { border-color: var(--ef-border); }
+  ::selection { background: var(--ef-primary-soft); }
+  :focus-visible { outline: 2px solid var(--ef-primary); outline-offset: 2px; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
+}
+
+@layer components {
+  .ef-grid-bg {
+    background-image:
+      linear-gradient(var(--ef-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--ef-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .ef-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+  .ef-scroll::-webkit-scrollbar-thumb { background: var(--ef-border-strong); border-radius: 8px; }
+  .ef-scroll::-webkit-scrollbar-track { background: transparent; }
+}
