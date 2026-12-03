@@ -25,8 +25,8 @@ export function BuildTrendChart({ data }: { data: DashboardData['buildTrend'] })
             <XAxis dataKey="date" {...axisProps} tickFormatter={shortDate} interval="preserveStartEnd" minTickGap={16} />
             <YAxis {...axisProps} axisLine={false} allowDecimals={false} width={48} />
             <Tooltip cursor={{ fill: 'var(--ef-surface-2)', opacity: 0.6 }} content={(p) => <ChartTooltip active={p.active} payload={p.payload as never} label={p.label as string} series={SERIES} formatLabel={shortDate} />} />
-            <Bar dataKey="success" stackId="b" fill={OUTCOME_SERIES.pass.color} stroke="var(--ef-surface)" strokeWidth={2} maxBarSize={22} />
-            <Bar dataKey="failed" stackId="b" fill={OUTCOME_SERIES.fail.color} stroke="var(--ef-surface)" strokeWidth={2} radius={[4, 4, 0, 0]} maxBarSize={22} />
+            <Bar dataKey="success" stackId="b" fill={OUTCOME_SERIES.pass.color} stroke="var(--ef-surface)" strokeWidth={2} maxBarSize={22} isAnimationActive={false} />
+            <Bar dataKey="failed" stackId="b" fill={OUTCOME_SERIES.fail.color} stroke="var(--ef-surface)" strokeWidth={2} radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       }

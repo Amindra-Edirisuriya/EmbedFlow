@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { ValidationType } from '@/types';
 import { validationType } from '@/utils/labels';
@@ -11,7 +12,7 @@ const SERIES: SeriesDef[] = [
 ];
 
 export function ValidationChart({ data, title = 'Hardware validation results', action }: { data: { type: ValidationType; passed: number; warnings: number; failed: number }[]; title?: string; action?: React.ReactNode }) {
-  const rows = data.map((d) => ({ ...d, name: validationType[d.type].short }));
+  const rows = useMemo(() => data.map((d) => ({ ...d, name: validationType[d.type].short })), [data]);
   const total = data.reduce((s, d) => s + d.passed + d.warnings + d.failed, 0);
   return (
     <ChartCard
@@ -27,9 +28,9 @@ export function ValidationChart({ data, title = 'Hardware validation results', a
             <XAxis type="number" {...axisProps} allowDecimals={false} />
             <YAxis type="category" dataKey="name" {...axisProps} width={64} />
             <Tooltip cursor={{ fill: 'var(--ef-surface-2)', opacity: 0.6 }} content={(p) => <ChartTooltip active={p.active} payload={p.payload as never} label={p.label as string} series={SERIES} />} />
-            <Bar dataKey="passed" stackId="v" fill={OUTCOME_SERIES.pass.color} stroke="var(--ef-surface)" strokeWidth={2} maxBarSize={20} />
-            <Bar dataKey="warnings" stackId="v" fill={OUTCOME_SERIES.warn.color} stroke="var(--ef-surface)" strokeWidth={2} maxBarSize={20} />
-            <Bar dataKey="failed" stackId="v" fill={OUTCOME_SERIES.fail.color} stroke="var(--ef-surface)" strokeWidth={2} radius={[0, 4, 4, 0]} maxBarSize={20} />
+            <Bar dataKey="passed" stackId="v" fill={OUTCOME_SERIES.pass.color} stroke="var(--ef-surface)" strokeWidth={2} maxBarSize={20} isAnimationActive={false} />
+            <Bar dataKey="warnings" stackId="v" fill={OUTCOME_SERIES.warn.color} stroke="var(--ef-surface)" strokeWidth={2} maxBarSize={20} isAnimationActive={false} />
+            <Bar dataKey="failed" stackId="v" fill={OUTCOME_SERIES.fail.color} stroke="var(--ef-surface)" strokeWidth={2} radius={[0, 4, 4, 0]} maxBarSize={20} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       }
