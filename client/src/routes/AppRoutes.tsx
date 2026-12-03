@@ -18,6 +18,12 @@ const ValidationDetailPage = lazy(() => import('@/pages/validation/ValidationDet
 const ComponentsPage = lazy(() => import('@/pages/components/ComponentsPage'));
 const ComponentDetailPage = lazy(() => import('@/pages/components/ComponentDetailPage'));
 const BomPage = lazy(() => import('@/pages/bom/BomPage'));
+const FirmwarePage = lazy(() => import('@/pages/firmware/FirmwarePage'));
+const FirmwareDetailPage = lazy(() => import('@/pages/firmware/FirmwareDetailPage'));
+const BuildDetailPage = lazy(() => import('@/pages/firmware/BuildDetailPage'));
+const TestingPage = lazy(() => import('@/pages/testing/TestingPage'));
+const SuiteDetailPage = lazy(() => import('@/pages/testing/SuiteDetailPage'));
+const TestRunPage = lazy(() => import('@/pages/testing/TestRunPage'));
 
 export function AppRoutes() {
   return (
@@ -40,8 +46,15 @@ export function AppRoutes() {
             <Route path="/components" element={<ComponentsPage />} />
             <Route path="/components/:id" element={<ComponentDetailPage />} />
             <Route path="/bom" element={<BomPage />} />
-            <Route path="/firmware/*" element={<ComingSoonPage />} />
-            <Route path="/testing/*" element={<ComingSoonPage />} />
+            <Route path="/firmware" element={<FirmwarePage />} />
+            <Route path="/firmware/builds" element={<Navigate to="/firmware" replace />} />
+            <Route path="/firmware/builds/:id" element={<BuildDetailPage />} />
+            <Route path="/firmware/:id" element={<FirmwareDetailPage />} />
+            <Route path="/testing" element={<TestingPage />} />
+            <Route path="/testing/suites" element={<Navigate to="/testing" replace />} />
+            <Route path="/testing/suites/:id" element={<SuiteDetailPage />} />
+            <Route path="/testing/runs" element={<Navigate to="/testing" replace />} />
+            <Route path="/testing/runs/:id" element={<TestRunPage />} />
             <Route path="/pipelines/*" element={<ComingSoonPage />} />
             <Route path="/reports/*" element={<ComingSoonPage />} />
             <Route path="/notifications" element={<ComingSoonPage />} />
