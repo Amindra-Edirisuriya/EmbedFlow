@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { unlink } from 'node:fs/promises';
+import path from 'node:path';
 import type { Model, Types } from 'mongoose';
 import {
   Activity,
@@ -11,11 +13,13 @@ import {
   Pipeline,
   PipelineRun,
   Project,
+  Report,
   TestRun,
   TestSuite,
   ValidationRun,
 } from '../models/index.js';
 import { PIPELINE_STAGES } from '../config/constants.js';
+import { env } from '../config/env.js';
 import { boardInfo, generateBuild } from '../services/firmwareEngine.js';
 import { planRun, PIPELINE_SIMULATION_NOTICE, stageLogs } from '../services/pipelineEngine.js';
 import { generateResults, summarize } from '../services/testEngine.js';
@@ -241,7 +245,7 @@ export async function seedDemoWorkspace(owner: Types.ObjectId, actor: string): P
     });
     for (const b of def.builds) {
       const commit = sha(`${def.name}${b.n}`);
-      const g = generateBuild({ board: def.board, platform: board.platform, framework: def.framework, version: b.v, branch: def.branch, commit, flags: [...def.buildFlags], seed: `${def.name}-${b.n}`, forceFail: !b.ok });
+      const g = generateBuild({ board: def.board, platform: board.platform, framework: def.framework, version: b.v, branch: def.branch, commit, flags: [...def.buildFlags], seed: `${def.name}-${b.n}`, forceFail: !b.ok, forceSuccess: b.ok });
       const start = ago(b.d);
       buildDocs.push({
         owner, firmware: fw._id, project: def.project._id, number: b.n, status: b.ok ? 'success' : 'failed', version: b.v, branch: def.branch, commit, board: def.board, environment: def.board, engine: 'simulated',
@@ -368,7 +372,14 @@ export async function seedDemoWorkspace(owner: Types.ObjectId, actor: string): P
 }
 
 /** Removes every demo record belonging to a user. */
-export async function clearDemoWorkspace(owner: Types.ObjectId): Promise<void> {
-  const filter = { owner, isDemo: true };
-  await Promise.all([Project, Component, BomItem, HardwareDesign, ValidationRun, Firmware, FirmwareBuild, TestSuite, TestRun, Pipeline, PipelineRun, Activity, Notification].map((m) => (m as Model<any>).deleteMany(filter)));
+/**
+ * Removes everything an account owns (demo and user-created records, reports and uploaded files).
+ * Used when refreshing the dedicated demo account so no record is left pointing at a deleted project.
+ */
+export async function clearWorkspace(owner: Types.ObjectId): Promise<void> {
+  const designs = await HardwareDesign.find({ owner }).select('revisions.storedName').lean();
+  const files = designs.flatMap((d) => d.revisions.map((r) => r.storedName).filter((n): n is string => !!n));
+  await Promise.all(files.map((f) => unlink(path.resolve(env.UPLOAD_DIR, f)).catch(() => undefined)));
+  await Promise.all([Project, Component, BomItem, HardwareDesign, ValidationRun, Firmware, FirmwareBuild, TestSuite, TestRun, Pipeline, PipelineRun, Activity, Notification, Report].map((m) => (m as Model<any>).deleteMany({ owner })));
 }
+
