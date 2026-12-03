@@ -1,0 +1,32 @@
+import { Router } from 'express';
+import { requireAuth } from '../middleware/auth.js';
+import auth from './auth.js';
+import bom from './bom.js';
+import components from './components.js';
+import dashboard from './dashboard.js';
+import designs from './designs.js';
+import firmware from './firmware.js';
+import notifications from './notifications.js';
+import pipelines from './pipelines.js';
+import projects from './projects.js';
+import reports from './reports.js';
+import search from './search.js';
+import tests from './tests.js';
+import validations from './validations.js';
+
+export const apiRouter = Router();
+
+apiRouter.use('/auth', auth);
+apiRouter.use(requireAuth);
+apiRouter.use('/dashboard', dashboard);
+apiRouter.use('/projects', projects);
+apiRouter.use('/designs', designs);
+apiRouter.use('/validations', validations);
+apiRouter.use('/components', components);
+apiRouter.use('/bom', bom);
+apiRouter.use('/firmware', firmware);
+apiRouter.use('/tests', tests);
+apiRouter.use('/pipelines', pipelines);
+apiRouter.use('/reports', reports);
+apiRouter.use('/notifications', notifications);
+apiRouter.use('/search', search);

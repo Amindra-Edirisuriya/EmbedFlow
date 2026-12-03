@@ -1,9 +1,11 @@
 import { env } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/db.js';
 import { createApp } from './app.js';
+import { recoverInterruptedJobs } from './services/recovery.js';
 
 async function main() {
   await connectDatabase();
+  await recoverInterruptedJobs();
   const app = createApp();
   const server = app.listen(env.PORT, () => {
     console.info(`[api] EmbedFlow API listening on http://localhost:${env.PORT} (${env.NODE_ENV})`);
