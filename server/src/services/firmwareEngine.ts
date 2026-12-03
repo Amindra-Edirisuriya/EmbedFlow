@@ -21,6 +21,8 @@ interface LogInput {
   flags: string[];
   seed: string;
   forceFail?: boolean;
+  /** Seeding: guarantee a successful build so logs match the recorded status. */
+  forceSuccess?: boolean;
 }
 
 export interface GeneratedBuild {
@@ -41,7 +43,8 @@ export function generateBuild(input: LogInput): GeneratedBuild {
   const board = boardInfo(input.board);
   const flashTotalKb = board?.flashKb ?? 1024;
   const ramTotalKb = board?.ramKb ?? 64;
-  const success = input.forceFail ? false : rng() > 0.2;
+  const roll = rng() > 0.2; // always consume one draw so seeded output stays stable
+  const success = input.forceFail ? false : input.forceSuccess ? true : roll;
   const isEsp = input.platform === 'espressif32';
   const flashUsedKb = Math.round(flashTotalKb * (isEsp ? 0.18 + rng() * 0.2 : 0.35 + rng() * 0.4));
   const ramUsedKb = Math.round(ramTotalKb * (0.12 + rng() * 0.35) * 10) / 10;
