@@ -15,6 +15,9 @@ const HardwarePage = lazy(() => import('@/pages/hardware/HardwarePage'));
 const DesignDetailPage = lazy(() => import('@/pages/hardware/DesignDetailPage'));
 const ValidationPage = lazy(() => import('@/pages/validation/ValidationPage'));
 const ValidationDetailPage = lazy(() => import('@/pages/validation/ValidationDetailPage'));
+const ComponentsPage = lazy(() => import('@/pages/components/ComponentsPage'));
+const ComponentDetailPage = lazy(() => import('@/pages/components/ComponentDetailPage'));
+const BomPage = lazy(() => import('@/pages/bom/BomPage'));
 
 export function AppRoutes() {
   return (
@@ -34,8 +37,9 @@ export function AppRoutes() {
             <Route path="/hardware/:id" element={<DesignDetailPage />} />
             <Route path="/validation" element={<ValidationPage />} />
             <Route path="/validation/:id" element={<ValidationDetailPage />} />
-            <Route path="/components/*" element={<ComingSoonPage />} />
-            <Route path="/bom" element={<ComingSoonPage />} />
+            <Route path="/components" element={<ComponentsPage />} />
+            <Route path="/components/:id" element={<ComponentDetailPage />} />
+            <Route path="/bom" element={<BomPage />} />
             <Route path="/firmware/*" element={<ComingSoonPage />} />
             <Route path="/testing/*" element={<ComingSoonPage />} />
             <Route path="/pipelines/*" element={<ComingSoonPage />} />
