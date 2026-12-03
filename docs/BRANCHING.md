@@ -23,5 +23,5 @@ feature/*              ●     ●     ●     ●            (one feature per b
 
 1. Never commit directly to `main` or `development`.
 2. Branch from `development`: `git checkout development && git pull && git checkout -b feature/my-feature`.
-3. Open a pull request into `development`. CI (typecheck + build) must pass.
+3. Run `npm run typecheck` and `npm run build`, then open a pull request into `development`. (Add a CI pipeline that runs the same two commands as a required check.)
 4. Releases: open a PR from `development` into `main`, then tag the merge commit (`v1.0.0`).
