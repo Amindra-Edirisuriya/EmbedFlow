@@ -27,6 +27,12 @@
   --ef-violet: #7c3aed;
   --ef-violet-soft: rgb(124 58 237 / 0.1);
   --ef-grid: rgb(15 23 42 / 0.04);
+  /* Chart series (validated with the dataviz palette validator, light surface #ffffff) */
+  --viz-pass: #257de0;
+  --viz-warn: #f2a600;
+  --viz-fail: #ec4647;
+  --viz-gridline: #e7e7e7;
+  --viz-axis: #c2c2c2;
   color-scheme: light;
 }
 
@@ -54,6 +60,12 @@
   --ef-violet: #a78bfa;
   --ef-violet-soft: rgb(167 139 250 / 0.13);
   --ef-grid: rgb(148 163 184 / 0.05);
+  /* Chart series, dark steps validated against surface #0f1521 */
+  --viz-pass: #338ced;
+  --viz-warn: #d28e05;
+  --viz-fail: #d9393b;
+  --viz-gridline: #1f2838;
+  --viz-axis: #2c3749;
   color-scheme: dark;
 }
 

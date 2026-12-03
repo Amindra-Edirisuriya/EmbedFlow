@@ -8,6 +8,9 @@ const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'));
 const NotFoundPage = lazy(() => import('@/pages/misc/NotFoundPage'));
 const ComingSoonPage = lazy(() => import('@/pages/misc/ComingSoonPage'));
+const DashboardPage = lazy(() => import('@/pages/dashboard/DashboardPage'));
+const ProjectsPage = lazy(() => import('@/pages/projects/ProjectsPage'));
+const ProjectWorkspacePage = lazy(() => import('@/pages/projects/ProjectWorkspacePage'));
 
 export function AppRoutes() {
   return (
@@ -20,8 +23,9 @@ export function AppRoutes() {
         <Route element={<RequireAuth />}>
           <Route element={<AppLayout />}>
             <Route index element={<Navigate to="/dashboard" replace />} />
-            <Route path="/dashboard" element={<ComingSoonPage />} />
-            <Route path="/projects/*" element={<ComingSoonPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/projects/:id" element={<ProjectWorkspacePage />} />
             <Route path="/hardware/*" element={<ComingSoonPage />} />
             <Route path="/validation/*" element={<ComingSoonPage />} />
             <Route path="/components/*" element={<ComingSoonPage />} />

@@ -4,7 +4,7 @@ import { cn } from '@/utils/cn';
 /** Horizontally scrollable table wrapper for small screens. */
 export function Table({ children, className, minWidth = 720 }: { children: ReactNode; className?: string; minWidth?: number }) {
   return (
-    <div className={cn('ef-scroll w-full overflow-x-auto', className)}>
+    <div className={cn('ef-scroll relative w-full overflow-x-auto', className)}>
       <table className="w-full border-collapse text-left text-[13px]" style={{ minWidth }}>
         {children}
       </table>

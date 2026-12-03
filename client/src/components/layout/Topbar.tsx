@@ -2,7 +2,7 @@ import { Fragment, useContext } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronRight, LogOut, Menu, Moon, Settings, Sun, User as UserIcon } from 'lucide-react';
 import { useAuth } from '@/features/auth/context';
-import { useTheme } from '@/features/theme/context';
+import { useThemeSync } from '@/features/theme/useThemeSync';
 import { initials } from '@/utils/format';
 import { Dropdown } from '@/components/common/Dropdown';
 import { IconButton } from '@/components/common/Button';
@@ -28,7 +28,7 @@ function useCrumbs() {
 
 export function Topbar({ onOpenMobileNav }: { onOpenMobileNav: () => void }) {
   const { user, logout } = useAuth();
-  const { resolved, toggle } = useTheme();
+  const { resolved, toggle } = useThemeSync();
   const navigate = useNavigate();
   const crumbs = useCrumbs();
 
