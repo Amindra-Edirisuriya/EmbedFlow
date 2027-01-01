@@ -1,0 +1,76 @@
+name: CI/CD
+
+# Pull requests: check the code. Merges to main: check, then deploy to the Azure VM.
+on:
+  pull_request:
+    branches: [main, development]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [server, client]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run lint --if-present
+      - run: npm run build
+      - name: Test the Docker build
+        run: docker build .
+
+  deploy:
+    name: Deploy to Azure
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency: production
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TAG: ${{ github.sha }}
+      REGISTRY: ghcr.io/amindra-edirisuriya
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      VM: azureuser@${{ secrets.VM_HOST }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build and push images
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for app in server client; do
+            docker build -t "$REGISTRY/embedflow-$app:$TAG" -t "$REGISTRY/embedflow-$app:latest" "./$app"
+            docker push --all-tags "$REGISTRY/embedflow-$app"
+          done
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+          echo "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519
+
+      - name: Deploy
+        run: |
+          scp compose.prod.yml "$VM:embedflow/compose.yml"
+          echo "$GH_TOKEN" | ssh "$VM" "docker login ghcr.io -u $GITHUB_ACTOR --password-stdin"
+          ssh "$VM" "cd embedflow && export TAG=$TAG && docker compose pull && docker compose up -d && docker compose restart frontend"
+
+      - name: Check the app is healthy
+        run: ssh "$VM" "curl -fsS --retry 15 --retry-delay 4 --retry-all-errors http://localhost/api/health"
