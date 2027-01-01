@@ -69,8 +69,11 @@ jobs:
       - name: Deploy
         run: |
           scp compose.prod.yml "$VM:embedflow/compose.yml"
+          scp Caddyfile "$VM:embedflow/Caddyfile"
           echo "$GH_TOKEN" | ssh "$VM" "docker login ghcr.io -u $GITHUB_ACTOR --password-stdin"
-          ssh "$VM" "cd embedflow && export TAG=$TAG && docker compose pull && docker compose up -d && docker compose restart frontend"
+          ssh "$VM" "cd embedflow && export TAG=$TAG && docker compose pull && docker compose up -d && docker compose restart caddy"
 
       - name: Check the app is healthy
-        run: ssh "$VM" "curl -fsS --retry 15 --retry-delay 4 --retry-all-errors http://localhost/api/health"
+        run: |
+          DOMAIN=$(ssh "$VM" "grep '^DOMAIN=' embedflow/.env | cut -d= -f2")
+          curl -fsS --retry 30 --retry-delay 5 --retry-all-errors "https://$DOMAIN/api/health"

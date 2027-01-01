@@ -1,0 +1,11 @@
+# Public entry point. Caddy gets and renews the HTTPS certificate for DOMAIN
+# automatically, and redirects http:// to https://.
+{$DOMAIN} {
+	handle /api/* {
+		reverse_proxy backend:5000
+	}
+
+	handle {
+		reverse_proxy frontend:80
+	}
+}
