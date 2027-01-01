@@ -2,6 +2,10 @@
 
 **Complete Embedded Engineering Workspace.** Manage embedded projects, KiCad hardware designs, a component library and bills of materials, firmware builds, test suites and CI/CD pipelines from one web app.
 
+[![CI/CD](https://github.com/Amindra-Edirisuriya/EmbedFlow/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/Amindra-Edirisuriya/EmbedFlow/actions/workflows/ci-cd.yml)
+
+**Live site:** https://embedflow.indiasouthcentral.cloudapp.azure.com. Anyone can register. New accounts start with a sample workspace unless you untick *Add a demonstration workspace*. It is a demo, so do not store anything important there.
+
 > **Demo vs. real.** EmbedFlow is a complete full-stack application, but several engineering tools are **simulated** so it runs anywhere without extra installs. Every simulated result is labelled *Simulated* in the UI and has `engine: "simulated"` in the API. See [What is real and what is simulated](#what-is-real-and-what-is-simulated).
 
 ## Features
@@ -32,6 +36,7 @@ Every page has loading, empty and error states, works at 390 px wide, supports k
 | Backend | Node.js 20+, Express 5, TypeScript (ESM), Mongoose 9, Zod, JSON Web Tokens, bcryptjs, Multer, Helmet, CORS, express-rate-limit, Morgan |
 | Database | MongoDB 7+ |
 | Tooling | npm workspaces-style root scripts, `concurrently`, `tsx`, oxlint |
+| DevOps | Docker, Docker Compose, GitHub Actions, GitHub Container Registry, Azure VM (Ubuntu 24.04), Caddy (HTTPS), Nginx |
 
 ## Getting started
 
@@ -55,7 +60,15 @@ Generate a JWT secret:
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-Demo login after `npm run seed`: **demo@embedflow.dev / Demo@12345**. You can also register a new account and tick *Include demo data*.
+Demo login after `npm run seed`: **demo@embedflow.dev / Demo@12345**. You can also register a new account and keep *Add a demonstration workspace* ticked.
+
+### Run with Docker
+
+Create a `.env` file in the repo root containing `JWT_SECRET=<your generated secret>`, then:
+
+```bash
+docker compose up --build            # web on http://localhost:3001, API on http://localhost:5001
+```
 
 ### All scripts (run from the repo root)
 
@@ -85,6 +98,34 @@ Inside `server/`: `npm start` runs the compiled API (`node dist/index.js`). Insi
 
 The client reads `VITE_API_URL` (see `client/.env.example`). In development Vite proxies `/api` to port 5000, so no value is needed.
 
+## CI/CD and deployment
+
+[`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) runs on GitHub Actions:
+
+| Trigger | What happens |
+| --- | --- |
+| Pull request into `development` or `main` | Server and client are installed, linted (client), built and test-built as Docker images |
+| Merge into `main` | The same checks, then the images are pushed to GitHub Container Registry, deployed to the Azure VM over SSH, and verified with a health check |
+
+```
+Browser ── HTTPS ──> Caddy ──┬── /api/* ──> Express API ──> MongoDB
+                             └── other ───> Nginx (React app)
+```
+
+Everything runs on one Azure VM from [`compose.prod.yml`](compose.prod.yml). Caddy obtains and renews the Let's Encrypt certificate and redirects HTTP to HTTPS. The database, uploads and certificates are kept in Docker volumes, so they survive deployments.
+
+To deploy your own copy, change the image names in `compose.prod.yml` and `REGISTRY` in the workflow, then set:
+
+| Where | Name | Value |
+| --- | --- | --- |
+| GitHub Actions secret | `VM_HOST` | Public IP address of the VM |
+| GitHub Actions secret | `VM_SSH_KEY` | Private SSH key for the `azureuser` account |
+| GitHub Actions secret | `VM_KNOWN_HOSTS` | The VM's `known_hosts` entry |
+| `~/embedflow/.env` on the VM | `JWT_SECRET` | Long random string |
+| `~/embedflow/.env` on the VM | `DOMAIN` | Domain name that points to the VM |
+
+The VM needs Docker installed and ports 22, 80 and 443 open.
+
 ## Folder structure
 
 ```
@@ -111,9 +152,13 @@ EmbedFlow/
 │       ├── services/          Simulation engines, integrity check, events, job recovery
 │       ├── seed/              Demo workspace generator and seed script
 │       └── utils/             HTTP helpers, CSV, seeded random
+├── .github/workflows/         CI/CD pipeline
 ├── docs/
 │   ├── API.md                 Endpoint reference
 │   └── BRANCHING.md           Git workflow
+├── Caddyfile                  HTTPS reverse proxy (production)
+├── compose.yml                Local Docker stack
+├── compose.prod.yml           Production stack (Azure VM)
 └── package.json               Root scripts
 ```
 
@@ -149,7 +194,8 @@ Records created by the sample workspace carry `isDemo: true` and a **Demo** badg
 - JWT is kept in `localStorage`; there is no refresh token or server-side session revocation.
 - No email verification, password reset, teams or roles beyond a single owner per record.
 - Live updates use polling (about 1–2 s while a job runs), not WebSockets.
-- No automated test suite or CI configuration is included yet (left for the DevOps work).
+- There is no automated test suite yet; CI covers linting, type checks and builds.
+- Production runs on a single VM with no automated backups.
 
 ## Next steps for backend integration
 
